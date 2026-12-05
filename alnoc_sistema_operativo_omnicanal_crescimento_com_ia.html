@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alnoc — Sistema Operativo Omnicanal & Crescimento com IA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0F172A',
+            indigoBrand: '#4F46E5',
+            emeraldBrand: '#10B981',
+            amberBrand: '#F59E0B',
+          },
+          boxShadow: {
+            'soft': '0 4px 24px -4px rgba(15, 23, 42, 0.06)',
+            'elevated': '0 20px 50px -12px rgba(15, 23, 42, 0.14)',
+            'glow-indigo': '0 0 40px -10px rgba(79, 70, 229, 0.28)',
+            'glow-emerald': '0 0 36px -10px rgba(16, 185, 129, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .subtle-grid {
+      background-image: linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glass-header {
+      background: rgba(248, 250, 252, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.45; }
+    }
+    .live-dot {
+      animation: pulseRing 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =========================================================
+       STICKY TOP NAVIGATION
+  ========================================================= -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-900 to-indigo-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+            <i data-lucide="cpu" class="w-5 h-5 text-emerald-400"></i>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Alnoc</span>
+            <span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">OS</span>
+          </div>
+        </a>
+
+        <!-- Desktop Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+          <a href="#workspace" class="hover:text-indigo-600 transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+            <span data-i18n="nav_workspace">Workspace</span>
+          </a>
+          <a href="#architecture" class="hover:text-indigo-600 transition-colors" data-i18n="nav_layers">Arquitetura</a>
+          <a href="#api-erp" class="hover:text-indigo-600 transition-colors" data-i18n="nav_api">API</a>
+          <a href="#plans" class="hover:text-indigo-600 transition-colors" data-i18n="nav_plans">Soluções</a>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- PT / EN / FR Language Switcher (PT Default) -->
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-200/80 border border-slate-300/60" role="group" aria-label="Language Switcher">
+            <button id="lang-pt" onclick="setLanguage('pt')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all">
+              PT
+            </button>
+            <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+              EN
+            </button>
+            <button id="lang-fr" onclick="setLanguage('fr')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+              FR
+            </button>
+          </div>
+
+          <button onclick="openTrialModal('Sistema Operativo Completo')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-all">
+            <span data-i18n="nav_cta">Pedir Acesso</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-200/60" aria-label="Menu">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 space-y-1.5">
+        <a href="#workspace" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100" data-i18n="nav_workspace">Workspace</a>
+        <a href="#architecture" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100" data-i18n="nav_layers">Arquitetura</a>
+        <a href="#api-erp" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100" data-i18n="nav_api">API</a>
+        <a href="#plans" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100" data-i18n="nav_plans">Soluções</a>
+        <button onclick="toggleMobileMenu(); openTrialModal('Sistema Operativo Completo');" class="w-full mt-2 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold" data-i18n="nav_cta">
+          Pedir Acesso
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1. HERO SECTION + LIVE THREAD-TO-TICKET AI CONSOLE
+  ========================================================= -->
+  <section class="relative overflow-hidden subtle-grid pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-slate-200">
+    <div class="pointer-events-none absolute -top-32 right-10 w-[28rem] h-[28rem] bg-indigo-500/10 rounded-full blur-3xl"></div>
+    <div class="pointer-events-none absolute top-44 -left-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Minimal Copy & Visual Channel Pills (5 Cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-soft text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span data-i18n="hero_badge">SISTEMA OPERATIVO OMNICANAL PT</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08]" data-i18n="hero_title">
+            Gira operações. Não mensagens dispersas.
+          </h1>
+
+          <!-- 4 Channel Pills -->
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-soft text-xs font-bold text-slate-800">
+              <i data-lucide="mail" class="w-3.5 h-3.5 text-indigo-600"></i> Email
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-soft text-xs font-bold text-slate-800">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i> WhatsApp WABA
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-soft text-xs font-bold text-slate-800">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-600"></i> SMS Nacional
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-soft text-xs font-bold text-slate-800">
+              <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-600"></i> Voz IA
+            </span>
+          </div>
+
+          <!-- 2 CTA Buttons -->
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="openTrialModal('Sistema Operativo Completo')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-glow-indigo transition-all">
+              <span data-i18n="hero_cta_primary">Pedir Demonstração</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <a href="#workspace" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-sm shadow-soft transition-all">
+              <i data-lucide="play-circle" class="w-4 h-4 text-indigo-600"></i>
+              <span data-i18n="hero_cta_secondary">Ver Workspace</span>
+            </a>
+          </div>
+
+          <!-- Micro Telemetry Strip -->
+          <div class="pt-4 border-t border-slate-200/80 grid grid-cols-3 gap-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-white/80 border border-slate-200/80">
+              <div class="font-mono font-extrabold text-slate-900">T0 → T1</div>
+              <div class="text-[11px] text-slate-500 font-semibold" data-i18n="hero_stat_1">SLA Abertura → Fecho</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white/80 border border-slate-200/80">
+              <div class="font-mono font-extrabold text-indigo-600">98% IA</div>
+              <div class="text-[11px] text-slate-500 font-semibold" data-i18n="hero_stat_2">Extração Automática</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white/80 border border-slate-200/80">
+              <div class="font-mono font-extrabold text-emerald-600">AT · PT</div>
+              <div class="text-[11px] text-slate-500 font-semibold" data-i18n="hero_stat_3">MEO / NOS / VDF</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Hero Console: Live Thread-to-Ticket Stream (7 Cols) -->
+        <div class="lg:col-span-7">
+          <div class="rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-elevated overflow-hidden">
+            <!-- Top Window Bar -->
+            <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="ml-2 text-xs font-mono text-slate-400">THREAD-TO-TICKET · AO VIVO</span>
+              </div>
+              <span id="hero-sla-timer" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">
+                SLA 00m 42s · FECHADO
+              </span>
+            </div>
+
+            <!-- Clickable Filter Tabs -->
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400" data-i18n="hero_feed_label">FLUXO AO VIVO:</span>
+              <div class="flex gap-1.5">
+                <button onclick="triggerHeroEvent('stock')" id="hero-ev-stock" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all" data-i18n="ev_stock">
+                  Stock Fornecedor
+                </button>
+                <button onclick="triggerHeroEvent('delivery')" id="hero-ev-delivery" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all" data-i18n="ev_delivery">
+                  ETA Entrega
+                </button>
+                <button onclick="triggerHeroEvent('lead')" id="hero-ev-lead" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all" data-i18n="ev_lead">
+                  Resposta Lead
+                </button>
+              </div>
+            </div>
+
+            <!-- Console Body -->
+            <div class="p-5 space-y-4">
+              <!-- Visual Pipeline State Bar -->
+              <div class="p-3 rounded-2xl bg-slate-800/70 border border-slate-700/80 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                  <span id="hero-ticket-id" class="text-indigo-300 font-bold">CASO #OP-4092 · VERIFICAÇÃO STOCK</span>
+                  <span id="hero-entity-name" class="text-slate-300">Metalúrgica Norte Lda · NIF 504912830</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-mono">
+                  <div class="py-1.5 px-2 rounded-lg bg-slate-700/80 text-slate-300 border border-slate-600" data-i18n="pipe_1">
+                    1. ABERTO
+                  </div>
+                  <div class="py-1.5 px-2 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40" data-i18n="pipe_2">
+                    2. EXTRAÍDO IA
+                  </div>
+                  <div id="hero-step-final" class="py-1.5 px-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold" data-i18n="pipe_3">
+                    3. FECHADO
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inbound Message Card -->
+              <div class="rounded-2xl bg-slate-800/90 p-3.5 border border-slate-700 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="hero-msg-channel" class="inline-flex items-center gap-1.5 font-bold text-emerald-400">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp · +351 918 440 219
+                  </span>
+                  <span id="hero-carrier-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-300">Vodafone PT</span>
+                </div>
+                <p id="hero-msg-text" class="text-sm text-slate-100 font-medium">
+                  "Temos 120 unidades do SKU-884 no Porto. Envio amanhã às 14:00 pela DPD."
+                </p>
+              </div>
+
+              <!-- Structured AI Output -->
+              <div class="rounded-2xl bg-gradient-to-br from-indigo-950/90 to-slate-900 p-4 border border-indigo-500/40 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-indigo-300 uppercase">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span data-i18n="hero_ai_header">EXTRAÇÃO ESTRUTURADA IA</span>
+                  </span>
+                  <span id="hero-ai-conf" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    98% AUTO
+                  </span>
+                </div>
+                <div id="hero-ai-fields" class="grid grid-cols-3 gap-2.5 font-mono text-xs">
+                  <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                    <div class="text-[10px] text-slate-400">STOCK_QTY</div>
+                    <div class="text-sm font-bold text-emerald-400">120 unid.</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                    <div class="text-[10px] text-slate-400">ETA</div>
+                    <div class="text-sm font-bold text-white">Amanhã 14:00</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                    <div class="text-[10px] text-slate-400">ESTADO</div>
+                    <div class="text-sm font-bold text-indigo-300">DPD · FECHADO</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. INTERACTIVE 4-MODULE WORKSPACE (LABEL-DRIVEN UI)
+  ========================================================= -->
+  <section id="workspace" class="py-16 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Short Punchy Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2" data-i18n="ws_badge">
+            WORKSPACE CENTRAL
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" data-i18n="ws_title">
+            Quatro módulos. Uma máquina de estados.
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>MEO · NOS · VDF · WABA · EMAIL</span>
+        </div>
+      </div>
+
+      <!-- 4 Module Switcher Tabs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <button onclick="switchWorkspaceTab('leads')" id="wtab-leads" class="p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all shadow-soft flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-mono font-bold text-indigo-700">01</div>
+            <div class="text-sm font-extrabold text-slate-900" data-i18n="tab1_title">Leads B2B</div>
+          </div>
+          <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
+        </button>
+
+        <button onclick="switchWorkspaceTab('suppliers')" id="wtab-suppliers" class="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-mono font-bold text-slate-400">02</div>
+            <div class="text-sm font-extrabold text-slate-900" data-i18n="tab2_title">Fornecedores</div>
+          </div>
+          <i data-lucide="truck" class="w-5 h-5 text-slate-500"></i>
+        </button>
+
+        <button onclick="switchWorkspaceTab('stock')" id="wtab-stock" class="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-mono font-bold text-slate-400">03</div>
+            <div class="text-sm font-extrabold text-slate-900" data-i18n="tab3_title">Stock</div>
+          </div>
+          <i data-lucide="package-check" class="w-5 h-5 text-slate-500"></i>
+        </button>
+
+        <button onclick="switchWorkspaceTab('analytics')" id="wtab-analytics" class="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-mono font-bold text-slate-400">04</div>
+            <div class="text-sm font-extrabold text-slate-900" data-i18n="tab4_title">Entregas & SLAs</div>
+          </div>
+          <i data-lucide="activity" class="w-5 h-5 text-slate-500"></i>
+        </button>
+      </div>
+
+      <!-- SAAS WORKSPACE FRAME -->
+      <div class="rounded-3xl bg-slate-900 p-2 sm:p-3 shadow-elevated border border-slate-800">
+        <div class="rounded-2xl bg-slate-50 overflow-hidden border border-slate-200">
+          <!-- App Top Chrome Bar -->
+          <div class="bg-white px-4 sm:px-6 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="text-xs font-mono font-bold text-slate-700 ml-1">app.alnoc.pt / <span id="app-breadcrumb" class="text-indigo-600">01-leads-b2b</span></span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">99.4% DLR MEO/NOS/VDF</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-800">GATEWAY ATIVO</span>
+            </div>
+          </div>
+
+          <!-- =================================================
+               VIEW 1: 01 LEAD GEN
+          ================================================= -->
+          <div id="wview-leads" class="p-4 sm:p-6 space-y-5">
+            <!-- Filter Chips + Sequence Diagram -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="lead-district-filter" onchange="filterLeads()" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none">
+                  <option value="ALL">Distrito: Todos (14.820)</option>
+                  <option value="Lisboa">Distrito: Lisboa</option>
+                  <option value="Porto">Distrito: Porto</option>
+                  <option value="Braga">Distrito: Braga</option>
+                </select>
+                <select id="lead-sector-filter" onchange="filterLeads()" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none">
+                  <option value="ALL">CAE: Todos os Setores</option>
+                  <option value="Logistics">CAE 49410 · Logística</option>
+                  <option value="Health">CAE 86220 · Clínicas</option>
+                  <option value="Retail">CAE 47910 · Retalho</option>
+                </select>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">
+                  ✓ Lei 41/2004 Verificado
+                </span>
+              </div>
+
+              <!-- Visual Sequence Flow Pill -->
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white font-mono text-[11px] font-bold">
+                  <span class="text-indigo-300">Email D1</span>
+                  <span>→</span>
+                  <span class="text-emerald-300">WhatsApp D3</span>
+                  <span>→</span>
+                  <span class="text-sky-300">SMS D5</span>
+                </div>
+                <button onclick="launchOmnichannelCampaign()" id="btn-launch-seq" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all" data-i18n="btn_run_seq">
+                  Lançar Sequência
+                </button>
+              </div>
+            </div>
+
+            <!-- Telemetry Strip -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-mono uppercase text-slate-400">ABERTURA EMAIL</div>
+                  <div id="stat-email-open" class="text-xl font-extrabold text-slate-900">68.4%</div>
+                </div>
+                <span class="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">842/1.2k</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-mono uppercase text-slate-400">LEITURA WABA</div>
+                  <div class="text-xl font-extrabold text-indigo-600">91.2%</div>
+                </div>
+                <span class="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">API META</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-mono uppercase text-slate-400">ENTREGA SMS</div>
+                  <div class="text-xl font-extrabold text-emerald-600">99.4%</div>
+                </div>
+                <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">SMPP PT</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-mono uppercase text-slate-400">FECHADOS</div>
+                  <div id="stat-leads-booked" class="text-xl font-extrabold text-slate-900">47</div>
+                </div>
+                <span class="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">+18%</span>
+              </div>
+            </div>
+
+            <!-- Prospect Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100/80 text-slate-500 font-mono text-[11px] uppercase border-b border-slate-200">
+                    <th class="py-2.5 px-4">ENTIDADE / NIF</th>
+                    <th class="py-2.5 px-4">DISTRITO / CAE</th>
+                    <th class="py-2.5 px-4">CANAIS</th>
+                    <th class="py-2.5 px-4">ETAPA</th>
+                    <th class="py-2.5 px-4">ESTADO</th>
+                  </tr>
+                </thead>
+                <tbody id="leads-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- =================================================
+               VIEW 2: 02 SUPPLIERS
+          ================================================= -->
+          <div id="wview-suppliers" class="hidden p-4 sm:p-6 space-y-5">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">CONTROLO ENCOMENDAS</span>
+                <span class="text-xs font-bold text-slate-600" data-i18n="sup_active_count">3 Ordens de Compra Ativas</span>
+              </div>
+              <button onclick="nudgeDelayedSupplier()" id="btn-nudge-supplier" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition-all">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                <span data-i18n="btn_nudge">Notificar Atraso (Auto-Nudge)</span>
+              </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100/80 text-slate-500 font-mono text-[11px] uppercase border-b border-slate-200">
+                    <th class="py-3 px-4">OC / FORNECEDOR</th>
+                    <th class="py-3 px-4">CANAL</th>
+                    <th class="py-3 px-4">PREVISÃO ETA</th>
+                    <th class="py-3 px-4">TEMPO SLA</th>
+                    <th class="py-3 px-4">ESTADO</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-3.5 px-4">
+                      <div class="font-bold text-slate-900">OC-881 · Embalagens Tejo S.A.</div>
+                      <div class="font-mono text-[11px] text-slate-400">NIF 502849102 · Setúbal</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-mono text-indigo-600 font-bold">Email → IA</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono font-bold text-slate-800">HOJE 16:30</span></td>
+                    <td class="py-3.5 px-4 font-mono text-slate-600">01h 14m</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">FECHADO · 99% AUTO</span></td>
+                  </tr>
+                  <tr id="sup-row-delayed" class="bg-amber-50/40">
+                    <td class="py-3.5 px-4">
+                      <div class="font-bold text-slate-900">OC-884 · Componentes Minho Lda</div>
+                      <div class="font-mono text-[11px] text-slate-400">NIF 508331940 · Braga</div>
+                    </td>
+                    <td id="sup-delayed-chan" class="py-3.5 px-4 font-mono text-amber-700 font-bold">Email (Sem Resposta)</td>
+                    <td class="py-3.5 px-4"><span id="sup-delayed-eta" class="px-2.5 py-1 rounded-lg bg-amber-100 font-mono font-bold text-amber-800">ATRASO +6h</span></td>
+                    <td id="sup-delayed-timer" class="py-3.5 px-4 font-mono text-amber-700 font-bold">06h 18m</td>
+                    <td class="py-3.5 px-4"><span id="sup-delayed-badge" class="px-2.5 py-1 rounded-full font-mono text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">ATRASADO</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-4">
+                      <div class="font-bold text-slate-900">OC-889 · Têxteis Aveiro Group</div>
+                      <div class="font-mono text-[11px] text-slate-400">NIF 501928374 · Aveiro</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-mono text-emerald-600 font-bold">WhatsApp</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono font-bold text-slate-800">SEX 10:00</span></td>
+                    <td class="py-3.5 px-4 font-mono text-slate-600">02h 05m</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">EXTRAÍDO IA · 96%</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- =================================================
+               VIEW 3: 03 STOCK CHECK
+          ================================================= -->
+          <div id="wview-stock" class="hidden p-4 sm:p-6 space-y-5">
+            <div class="grid md:grid-cols-2 gap-4">
+              <!-- Card 1: Medium Confidence -> 1-Click Approve -->
+              <div class="bg-white p-5 rounded-2xl border-2 border-amber-300 space-y-3.5" id="stock-card-review">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-extrabold text-slate-900">SKU-PT-402 · Armazém Maia</span>
+                  <span id="stock-status-pill" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amber-100 text-amber-800">76% REVISÃO</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-700">
+                  WABA (+351 934 110 892): "84 rolos inteiros + 6 abertos na prateleira B4."
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <div class="font-mono text-xs">
+                    <span class="text-slate-400">ERP: 12 →</span>
+                    <strong class="text-indigo-600 text-sm ml-1">IA: 84 UNID.</strong>
+                  </div>
+                  <button onclick="approveStockUpdate()" id="btn-approve-stock" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all" data-i18n="btn_approve_stock">
+                    Validar em 1 Clique
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 2: High Confidence -> Auto-Closed -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-extrabold text-slate-900">SKU-PT-119 · Loja Chiado</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-emerald-100 text-emerald-800">99% AUTO · FECHADO</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-700">
+                  WABA (+351 912 880 410): "Stock confirmado: 210 unidades prontas."
+                </div>
+                <div class="flex items-center justify-between pt-1 font-mono text-xs">
+                  <div>
+                    <span class="text-slate-400">SINCRONIZADO:</span>
+                    <strong class="text-emerald-600 text-sm ml-1">210 UNID.</strong>
+                  </div>
+                  <span class="text-slate-400">SLA: 09m 15s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =================================================
+               VIEW 4: 04 DELIVERIES & SLAs
+          ================================================= -->
+          <div id="wview-analytics" class="hidden p-4 sm:p-6 space-y-5">
+            <!-- Velocity Metrics -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <div class="text-[11px] font-mono text-slate-400">FECHO MÉDIO T0 → T1</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-0.5">14m 22s</div>
+                <div class="text-[11px] font-mono font-bold text-emerald-600">-64% TEMPO</div>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <div class="text-[11px] font-mono text-slate-400">1.ª RESPOSTA</div>
+                <div class="text-2xl font-extrabold text-indigo-600 mt-0.5">1.9 seg</div>
+                <div class="text-[11px] font-mono font-bold text-slate-500">AGENTE IA PT</div>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <div class="text-[11px] font-mono text-slate-400">ENTREGAS CTT / DPD</div>
+                <div class="text-2xl font-extrabold text-emerald-600 mt-0.5">96.8%</div>
+                <div class="text-[11px] font-mono font-bold text-slate-500">1.ª TENTATIVA</div>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <div class="text-[11px] font-mono text-slate-400">RECUPERAÇÃO MB WAY</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-0.5">+34.2%</div>
+                <div class="text-[11px] font-mono font-bold text-emerald-600">LEMBRETE AUTO</div>
+              </div>
+            </div>
+
+            <!-- Horizontal Resolution Progress Bars -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+              <div class="flex items-center justify-between text-xs font-mono font-bold">
+                <span class="text-slate-900">VELOCIDADE DE RESOLUÇÃO ABERTURA → FECHO</span>
+                <span class="text-emerald-600">META SLA: &lt; 30m</span>
+              </div>
+              <div class="space-y-3 text-xs">
+                <div>
+                  <div class="flex justify-between font-mono mb-1">
+                    <span class="font-bold text-slate-700">Verificação de Stock (WhatsApp IA)</span>
+                    <span class="text-emerald-600 font-bold">09m 15s</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full" style="width: 31%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-mono mb-1">
+                    <span class="font-bold text-slate-700">Recuperação MB WAY / Multibanco</span>
+                    <span class="text-indigo-600 font-bold">11m 40s</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-600 rounded-full" style="width: 39%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-mono mb-1">
+                    <span class="font-bold text-slate-700">Confirmação de Entrega CTT / DPD</span>
+                    <span class="text-sky-600 font-bold">18m 05s</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-sky-500 rounded-full" style="width: 60%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. VISUAL 4-LAYER ARCHITECTURE DIAGRAM
+  ========================================================= -->
+  <section id="architecture" class="py-16 bg-slate-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10">
+        <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-slate-200 text-slate-800 mb-2" data-i18n="arch_badge">
+          ARQUITETURA 4 CAMADAS
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" data-i18n="arch_title">
+          Das operadoras PT às decisões IA.
+        </h2>
+      </div>
+
+      <!-- Connected Visual Flow Blocks -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 relative">
+        <!-- L1 -->
+        <div class="rounded-3xl bg-white p-5 border border-slate-200 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">C1 CANAIS</span>
+            <i data-lucide="radio" class="w-5 h-5 text-emerald-600"></i>
+          </div>
+          <ul class="space-y-2 text-xs font-bold text-slate-700">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> MEO · NOS · Vodafone SMPP</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Meta WhatsApp WABA & RCS</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Email Transacional & Campanhas</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Voz Cloud +351 ANACOM</li>
+          </ul>
+        </div>
+
+        <!-- L2 -->
+        <div class="rounded-3xl bg-white p-5 border border-slate-200 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono text-xs font-bold">C2 ABERTURA → FECHO</span>
+            <i data-lucide="timer" class="w-5 h-5 text-indigo-600"></i>
+          </div>
+          <ul class="space-y-2 text-xs font-bold text-slate-700">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Máquina de Estados Thread-to-Ticket</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Temporizadores SLA T0 → T1</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Follow-up Omnicanal Automático</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Registo STOP / Lista DGC</li>
+          </ul>
+        </div>
+
+        <!-- L3 -->
+        <div class="rounded-3xl bg-white p-5 border border-slate-200 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-mono text-xs font-bold">C3 MÓDULOS OPS</span>
+            <i data-lucide="layers" class="w-5 h-5 text-emerald-600"></i>
+          </div>
+          <ul class="space-y-2 text-xs font-bold text-slate-700">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Prospeção B2B por Código CAE</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Controlo Fornecedores & OCs</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Verificação de Stock em Tempo Real</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Fluxos CTT/DPD & MB WAY</li>
+          </ul>
+        </div>
+
+        <!-- L4 -->
+        <div class="rounded-3xl bg-slate-900 text-white p-5 border border-slate-800 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-mono text-xs font-bold">C4 MOTOR IA</span>
+            <i data-lucide="brain-circuit" class="w-5 h-5 text-amber-400"></i>
+          </div>
+          <ul class="space-y-2 text-xs font-bold text-slate-200">
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Extração de Dados PT / EN / FR</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sincronização Auto &gt;95% Confiança</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Alerta Preditivo de Atrasos</li>
+            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Encaminhamento Inteligente</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. DUAL ENGINE COMPARISON (NO-CODE SAAS vs REST API)
+  ========================================================= -->
+  <section id="api-erp" class="py-16 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div>
+        <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+          MOTOR DUPLO
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" data-i18n="api_title">
+          SaaS Sem Código + API REST.
+        </h2>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Side-by-Side Comparison Cards (6 Cols) -->
+        <div class="lg:col-span-6 grid sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono text-xs font-bold">SAAS SEM CÓDIGO</span>
+            <ul class="space-y-2.5 text-xs font-bold text-slate-700 pt-1">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Construtor Visual de Sequências</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Caixa de Entrada Omnicanal</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Fila de Validação IA em 1 Clique</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Painéis SLA T0 → T1 em Tempo Real</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-400 font-mono text-xs font-bold">API REST & WEBHOOKS</span>
+            <ul class="space-y-2.5 text-xs font-bold text-slate-700 pt-1">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Gatilho POST /v1/processes</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Webhooks DLR & Extração IA</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> API OTP &lt;2s Operadoras PT</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Integração Bidirecional ERP</li>
+            </ul>
+          </div>
+
+          <!-- Portuguese Ecosystem Badges -->
+          <div class="sm:col-span-2 p-4 rounded-2xl bg-white border border-slate-200 flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono text-xs font-bold text-slate-800">AT / SAF-T</span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono text-xs font-bold text-slate-800">Multibanco / MB WAY</span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono text-xs font-bold text-slate-800">MEO · NOS · Vodafone</span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-mono text-xs font-bold text-slate-800">PHC · Primavera · Moloni</span>
+          </div>
+        </div>
+
+        <!-- Compact Code Snippet (6 Cols) -->
+        <div class="lg:col-span-6">
+          <div class="h-full rounded-3xl bg-slate-900 text-slate-100 border border-slate-800 shadow-elevated overflow-hidden flex flex-col justify-between">
+            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-mono text-emerald-400 font-bold">POST https://api.alnoc.pt/v1/processes</span>
+              <button onclick="copyApiSnippet()" id="btn-copy-api" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors" data-i18n="btn_copy">
+                Copiar
+              </button>
+            </div>
+            <pre id="api-code-snippet" class="p-5 text-xs font-mono leading-relaxed overflow-x-auto custom-scroll"><code>{
+  <span class="text-indigo-400">"process"</span>: <span class="text-amber-300">"stock_verification"</span>,
+  <span class="text-indigo-400">"nif"</span>: <span class="text-amber-300">"504912830"</span>,
+  <span class="text-indigo-400">"channels"</span>: [<span class="text-amber-300">"whatsapp"</span>, <span class="text-amber-300">"sms_pt"</span>],
+  <span class="text-indigo-400">"extract"</span>: [<span class="text-amber-300">"stock_qty"</span>, <span class="text-amber-300">"eta"</span>],
+  <span class="text-indigo-400">"auto_close_confidence"</span>: <span class="text-emerald-400">0.95</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. SOLUTIONS & EDITIONS (QUOTE-BASED, NO PUBLIC PRICING)
+  ========================================================= -->
+  <section id="plans" class="py-16 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2" data-i18n="plans_badge">
+            IMPLEMENTAÇÃO À MEDIDA
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" data-i18n="plans_title">
+            Adaptado à escala da sua operação.
+          </h2>
+        </div>
+        <div class="text-xs font-mono text-slate-500">FATURAÇÃO CERTIFICADA AT · PORTUGAL</div>
+      </div>
+
+      <!-- 3 Edition Cards -->
+      <div class="grid lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Edition 1: Growth -->
+        <div class="rounded-3xl bg-white p-6 sm:p-7 border border-slate-200 shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-base font-extrabold text-slate-900">Growth</span>
+              <span class="px-2.5 py-0.5 rounded bg-slate-100 font-mono text-[11px] font-bold text-slate-600">PROSPEÇÃO & INBOX</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-xs font-bold text-slate-700">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Inbox Unificada Email + WABA + SMS</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Geração de Leads B2B PT por CAE</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Sequências Multicanal Automáticas</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600"></i> Conformidade Lei 41/2004 & DGC</li>
+            </ul>
+          </div>
+          <button onclick="openTrialModal('Edição Growth')" class="mt-8 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors" data-i18n="btn_quote">
+            Pedir Proposta
+          </button>
+        </div>
+
+        <!-- Edition 2: Operations Pro -->
+        <div class="rounded-3xl bg-white p-6 sm:p-7 border-2 border-indigo-600 shadow-elevated relative flex flex-col justify-between">
+          <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-mono font-bold uppercase">
+            OPS OS COMPLETO
+          </span>
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-base font-extrabold text-indigo-600">Operations Pro</span>
+              <span class="px-2.5 py-0.5 rounded bg-indigo-50 font-mono text-[11px] font-bold text-indigo-700">IA + PROCESSOS</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-xs font-bold text-slate-700">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Linha Virtual Cloud +351 Dedicada</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Módulos de Fornecedores & Stock</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Extração IA + Fila de Validação</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-indigo-600"></i> Analítica SLA T0 → T1 & Webhooks</li>
+            </ul>
+          </div>
+          <button onclick="openTrialModal('Edição Operations Pro')" class="mt-8 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-glow-indigo transition-colors" data-i18n="btn_quote">
+            Pedir Proposta
+          </button>
+        </div>
+
+        <!-- Edition 3: Enterprise -->
+        <div class="rounded-3xl bg-slate-900 text-white p-6 sm:p-7 border border-slate-800 shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-base font-extrabold text-emerald-400">Enterprise</span>
+              <span class="px-2.5 py-0.5 rounded bg-slate-800 font-mono text-[11px] font-bold text-slate-300">ESCALA DEDICADA</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-xs font-bold text-slate-300">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Voz IA PT / EN / FR (+351)</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Ligações SMPP MEO / NOS / VDF</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Integração PHC / Primavera / SAP</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> SLA Dedicado de Alta Disponibilidade</li>
+            </ul>
+          </div>
+          <button onclick="openTrialModal('Edição Enterprise')" class="mt-8 w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition-colors" data-i18n="btn_demo">
+            Agendar Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Channel Capability Badges -->
+      <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+        <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <span class="text-slate-500">SMS PT</span>
+          <strong class="text-slate-900">MEO · NOS · VDF</strong>
+        </div>
+        <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <span class="text-slate-500">WhatsApp</span>
+          <strong class="text-slate-900">WABA OFICIAL</strong>
+        </div>
+        <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <span class="text-slate-500">Email</span>
+          <strong class="text-slate-900">DKIM · SPF · DLR</strong>
+        </div>
+        <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <span class="text-slate-500">Voz IA</span>
+          <strong class="text-slate-900">CLOUD +351</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================= -->
+  <footer class="bg-slate-950 text-slate-400 py-8 border-t border-slate-900 text-xs font-mono">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-white font-extrabold">Alnoc<span class="text-indigo-400"> OS</span> · LISBOA</div>
+      <div class="flex gap-6">
+        <a href="#workspace" class="hover:text-white" data-i18n="nav_workspace">WORKSPACE</a>
+        <a href="#architecture" class="hover:text-white" data-i18n="nav_layers">ARQUITETURA</a>
+        <a href="#api-erp" class="hover:text-white" data-i18n="nav_api">API</a>
+        <a href="#plans" class="hover:text-white" data-i18n="nav_plans">SOLUÇÕES</a>
+      </div>
+      <div>© 2026 ALNOC · ALNOC.PT</div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       INTERACTIVE TRIAL / DEMO MODAL
+  ========================================================= -->
+  <div id="trial-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative">
+      <button onclick="closeTrialModal()" class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Fechar">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="modal-form-view">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-3" data-i18n="modal_badge">
+          Trial 14 Dias & Proposta Personalizada
+        </span>
+        <h3 class="text-2xl font-extrabold text-slate-900" data-i18n="modal_title">Ativar Workspace Alnoc</h3>
+        <p id="modal-plan-subtitle" class="text-xs text-slate-500 mt-1">
+          Selecionado: Sistema Operativo Completo · Faturação certificada AT & rotas diretas PT.
+        </p>
+
+        <form onsubmit="submitTrialForm(event)" class="mt-5 space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="modal_usecase_label">Caso de Uso Principal *</label>
+            <select id="modal-usecase" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Full Operations OS">Sistema Operativo & Crescimento Completo</option>
+              <option value="B2B Lead Generation & Outreach">Geração de Leads B2B & Prospeção Omnicanal</option>
+              <option value="Supplier & Stock Verification">Controlo de Fornecedores & Verificação de Stock</option>
+              <option value="Delivery & Open-to-Close SLAs">Logística de Entregas & SLAs Abertura-Fecho</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="modal_company_label">Nome da Empresa *</label>
+              <input type="text" required placeholder="Logística Tejo Lda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="modal_nif_label">NIF Português *</label>
+              <input type="text" required pattern="[0-9]{9}" maxlength="9" placeholder="510293847" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="modal_email_label">Email Profissional *</label>
+            <input type="email" required placeholder="operacoes@empresa.pt" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="modal_phone_label">Telemóvel (+351) *</label>
+            <input type="tel" required value="+351 " class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all mt-1" data-i18n="modal_submit">
+            Pedir Acesso e Proposta à Medida
+          </button>
+        </form>
+      </div>
+
+      <div id="modal-success-view" class="hidden text-center py-6 space-y-4">
+        <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900" data-i18n="modal_success_title">Pedido Recebido!</h3>
+        <p class="text-xs text-slate-600 leading-relaxed" data-i18n="modal_success_desc">
+          O seu ambiente Alnoc está a ser preparado. A nossa equipa em Lisboa enviará os dados de acesso, chaves API e proposta personalizada em breve.
+        </p>
+        <div class="p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs">
+          WORKSPACE_ID: alnoc_pt_88201f9a · SANDBOX ATIVO
+        </div>
+        <button onclick="closeTrialModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold" data-i18n="modal_success_back">
+          Voltar ao Alnoc OS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    let currentLang = 'pt';
+
+    // =========================================================
+    // 1. TRILINGUAL DICTIONARY (PT DEFAULT / EN / FR)
+    // =========================================================
+    const translations = {
+      pt: {
+        page_title: "Alnoc — Sistema Operativo Omnicanal & Crescimento com IA",
+        nav_workspace: "Workspace",
+        nav_layers: "Arquitetura",
+        nav_api: "API",
+        nav_plans: "Soluções",
+        nav_cta: "Pedir Acesso",
+        hero_badge: "SISTEMA OPERATIVO OMNICANAL PT",
+        hero_title: "Gira operações. Não mensagens dispersas.",
+        hero_cta_primary: "Pedir Demonstração",
+        hero_cta_secondary: "Ver Workspace",
+        hero_stat_1: "SLA Abertura → Fecho",
+        hero_stat_2: "Extração Automática",
+        hero_stat_3: "MEO / NOS / VDF",
+        hero_feed_label: "FLUXO AO VIVO:",
+        ev_stock: "Stock Fornecedor",
+        ev_delivery: "ETA Entrega",
+        ev_lead: "Resposta Lead",
+        pipe_1: "1. ABERTO",
+        pipe_2: "2. EXTRAÍDO IA",
+        pipe_3: "3. FECHADO",
+        hero_ai_header: "EXTRAÇÃO ESTRUTURADA IA",
+        ws_badge: "WORKSPACE CENTRAL",
+        ws_title: "Quatro módulos. Uma máquina de estados.",
+        tab1_title: "Leads B2B",
+        tab2_title: "Fornecedores",
+        tab3_title: "Stock",
+        tab4_title: "Entregas & SLAs",
+        btn_run_seq: "Lançar Sequência",
+        sup_active_count: "3 Ordens de Compra Ativas",
+        btn_nudge: "Notificar Atraso (Auto-Nudge)",
+        btn_approve_stock: "Validar em 1 Clique",
+        arch_badge: "ARQUITETURA 4 CAMADAS",
+        arch_title: "Das operadoras PT às decisões IA.",
+        api_title: "SaaS Sem Código + API REST.",
+        btn_copy: "Copiar",
+        plans_badge: "IMPLEMENTAÇÃO À MEDIDA",
+        plans_title: "Adaptado à escala da sua operação.",
+        btn_quote: "Pedir Proposta",
+        btn_demo: "Agendar Demo",
+        modal_badge: "Trial 14 Dias & Proposta Personalizada",
+        modal_title: "Ativar Workspace Alnoc",
+        modal_usecase_label: "Caso de Uso Principal *",
+        modal_company_label: "Nome da Empresa *",
+        modal_nif_label: "NIF Português *",
+        modal_email_label: "Email Profissional *",
+        modal_phone_label: "Telemóvel (+351) *",
+        modal_submit: "Pedir Acesso e Proposta à Medida",
+        modal_success_title: "Pedido Recebido!",
+        modal_success_desc: "O seu ambiente Alnoc está a ser preparado. A nossa equipa em Lisboa enviará os dados de acesso, chaves API e proposta personalizada em breve.",
+        modal_success_back: "Voltar ao Alnoc OS"
+      },
+      en: {
+        page_title: "Alnoc — AI Omnichannel Operations & Growth OS",
+        nav_workspace: "Workspace",
+        nav_layers: "Architecture",
+        nav_api: "API",
+        nav_plans: "Solutions",
+        nav_cta: "Request Access",
+        hero_badge: "PORTUGAL OMNICHANNEL OS",
+        hero_title: "Run operations. Not scattered messages.",
+        hero_cta_primary: "Start Free Trial",
+        hero_cta_secondary: "Live Workspace",
+        hero_stat_1: "Open-to-Close SLA",
+        hero_stat_2: "Auto-Extraction",
+        hero_stat_3: "MEO / NOS / VDF",
+        hero_feed_label: "EVENT STREAM:",
+        ev_stock: "Supplier Stock",
+        ev_delivery: "Delivery ETA",
+        ev_lead: "Lead Reply",
+        pipe_1: "1. OPENED",
+        pipe_2: "2. AI PARSED",
+        pipe_3: "3. CLOSED",
+        hero_ai_header: "AI STRUCTURED OUTPUT",
+        ws_badge: "CENTRAL WORKSPACE",
+        ws_title: "Four modules. One live state machine.",
+        tab1_title: "Lead Gen",
+        tab2_title: "Suppliers",
+        tab3_title: "Stock Check",
+        tab4_title: "Deliveries & SLAs",
+        btn_run_seq: "Run Sequence",
+        sup_active_count: "3 Active Purchase Orders",
+        btn_nudge: "Auto-Nudge Delayed PO",
+        btn_approve_stock: "1-Click Approve",
+        arch_badge: "4-LAYER STACK",
+        arch_title: "Telecom pipes to AI decisions.",
+        api_title: "No-Code SaaS + REST API.",
+        btn_copy: "Copy",
+        plans_badge: "TAILORED DEPLOYMENT",
+        plans_title: "Built for your operational scale.",
+        btn_quote: "Request Quote",
+        btn_demo: "Book Demo",
+        modal_badge: "14-Day Trial & Custom Quote",
+        modal_title: "Launch Your Alnoc Workspace",
+        modal_usecase_label: "Primary Operational Use Case *",
+        modal_company_label: "Company Name *",
+        modal_nif_label: "Portuguese NIF *",
+        modal_email_label: "Work Email *",
+        modal_phone_label: "Phone (+351) *",
+        modal_submit: "Request Workspace & Tailored Proposal",
+        modal_success_title: "Request Received!",
+        modal_success_desc: "Your Alnoc sandbox environment is being provisioned. Our Lisbon team will send your workspace login, API credentials, and tailored quote shortly.",
+        modal_success_back: "Back to Alnoc OS"
+      },
+      fr: {
+        page_title: "Alnoc — OS Omnicanal & Croissance par IA",
+        nav_workspace: "Espace Ops",
+        nav_layers: "Architecture",
+        nav_api: "API",
+        nav_plans: "Solutions",
+        nav_cta: "Demander l'Accès",
+        hero_badge: "OS OMNICANAL PORTUGAL",
+        hero_title: "Pilotez vos opérations. Plus vos messages.",
+        hero_cta_primary: "Demander une Démo",
+        hero_cta_secondary: "Voir l'Espace",
+        hero_stat_1: "SLA Ouverture → Clôture",
+        hero_stat_2: "Extraction IA",
+        hero_stat_3: "MEO / NOS / VDF",
+        hero_feed_label: "FLUX EN DIRECT :",
+        ev_stock: "Stock Fournisseur",
+        ev_delivery: "ETA Livraison",
+        ev_lead: "Réponse Lead",
+        pipe_1: "1. OUVERT",
+        pipe_2: "2. EXTRAIT IA",
+        pipe_3: "3. CLÔTURÉ",
+        hero_ai_header: "EXTRACTION STRUCTURÉE IA",
+        ws_badge: "ESPACE CENTRAL",
+        ws_title: "Quatre modules. Une machine à états.",
+        tab1_title: "Leads B2B",
+        tab2_title: "Fournisseurs",
+        tab3_title: "Vérif. Stock",
+        tab4_title: "Livraisons & SLAs",
+        btn_run_seq: "Lancer Séquence",
+        sup_active_count: "3 Bons de Commande Actifs",
+        btn_nudge: "Relancer Retard (Auto-Nudge)",
+        btn_approve_stock: "Valider en 1 Clic",
+        arch_badge: "ARCHITECTURE 4 COUCHES",
+        arch_title: "Des opérateurs PT aux décisions IA.",
+        api_title: "SaaS No-Code + API REST.",
+        btn_copy: "Copier",
+        plans_badge: "DÉPLOIEMENT SUR MESURE",
+        plans_title: "Adapté à votre volume opérationnel.",
+        btn_quote: "Demander un Devis",
+        btn_demo: "Réserver une Démo",
+        modal_badge: "Essai 14 Jours & Devis Sur Mesure",
+        modal_title: "Lancer Votre Espace Alnoc",
+        modal_usecase_label: "Cas d'Usage Principal *",
+        modal_company_label: "Nom de l'Entreprise *",
+        modal_nif_label: "NIF Portugais *",
+        modal_email_label: "Email Professionnel *",
+        modal_phone_label: "Téléphone (+351) *",
+        modal_submit: "Demander l'Accès & un Devis",
+        modal_success_title: "Demande Reçue !",
+        modal_success_desc: "Votre environnement Alnoc est en cours de préparation. Notre équipe à Lisbonne vous enverra vos accès, clés API et proposition sur mesure.",
+        modal_success_back: "Retour sur Alnoc OS"
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      ['pt', 'en', 'fr'].forEach((code) => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (!btn) return;
+        if (code === lang) {
+          btn.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all';
+        } else {
+          btn.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+
+      document.documentElement.lang = lang === 'pt' ? 'pt-PT' : lang;
+      if (translations[lang] && translations[lang].page_title) {
+        document.title = translations[lang].page_title;
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // =========================================================
+    // 2. HERO INTERACTIVE THREAD-TO-TICKET FEED
+    // =========================================================
+    const heroScenarios = {
+      stock: {
+        sla: "SLA 00m 42s · FECHADO",
+        ticketId: "CASO #OP-4092 · VERIFICAÇÃO STOCK",
+        entity: "Metalúrgica Norte Lda · NIF 504912830",
+        carrier: "Vodafone PT",
+        msg: '"Temos 120 unidades do SKU-884 no Porto. Envio amanhã às 14:00 pela DPD."',
+        conf: "98% AUTO",
+        confClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+        fields: [
+          { label: "STOCK_QTY", value: "120 unid.", color: "text-emerald-400" },
+          { label: "ETA", value: "Amanhã 14:00", color: "text-white" },
+          { label: "ESTADO", value: "DPD · FECHADO", color: "text-indigo-300" }
+        ]
+      },
+      delivery: {
+        sla: "SLA 01m 15s · REVISÃO",
+        ticketId: "CASO #DL-8831 · JANELA ENTREGA",
+        entity: "Clínica da Boavista · NIF 509112440",
+        carrier: "MEO PT",
+        msg: '"Podem tentar entregar amanhã de manhã na receção do piso 2 ou ligar antes."',
+        conf: "76% REVISÃO",
+        confClass: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+        fields: [
+          { label: "JANELA", value: "Manhã AM", color: "text-amber-300" },
+          { label: "LOCAL", value: "Piso 2", color: "text-white" },
+          { label: "AÇÃO", value: "Validar 1-Clique", color: "text-amber-300" }
+        ]
+      },
+      lead: {
+        sla: "SLA 00m 19s · FECHADO",
+        ticketId: "CASO #LD-1209 · RESPOSTA LEAD",
+        entity: "TransTejo Logística S.A. · NIF 503771820",
+        carrier: "Email → WABA",
+        msg: '"Interessados em automatizar alertas SMS e Multibanco (4.500/mês). Reunião quinta às 15h?"',
+        conf: "99% AUTO",
+        confClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+        fields: [
+          { label: "INTENÇÃO", value: "Demo Agendada", color: "text-emerald-400" },
+          { label: "VOLUME", value: "4.500 / mês", color: "text-white" },
+          { label: "HORÁRIO", value: "Qui 15:00", color: "text-indigo-300" }
+        ]
+      }
+    };
+
+    function triggerHeroEvent(key) {
+      ['stock', 'delivery', 'lead'].forEach((k) => {
+        const btn = document.getElementById(`hero-ev-${k}`);
+        if (k === key) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all';
+        }
+      });
+
+      const data = heroScenarios[key];
+      document.getElementById('hero-sla-timer').textContent = data.sla;
+      document.getElementById('hero-ticket-id').textContent = data.ticketId;
+      document.getElementById('hero-entity-name').textContent = data.entity;
+      document.getElementById('hero-carrier-badge').textContent = data.carrier;
+      document.getElementById('hero-msg-text').textContent = data.msg;
+
+      const confEl = document.getElementById('hero-ai-conf');
+      confEl.textContent = data.conf;
+      confEl.className = `text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${data.confClass}`;
+
+      const fieldsContainer = document.getElementById('hero-ai-fields');
+      fieldsContainer.innerHTML = data.fields.map((f) => `
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="text-[10px] text-slate-400">${f.label}</div>
+          <div class="text-sm font-bold ${f.color}">${f.value}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 3. INTERACTIVE MULTI-USE-CASE WORKSPACE TABS & LOGIC
+    // =========================================================
+    function switchWorkspaceTab(tabName) {
+      const tabs = ['leads', 'suppliers', 'stock', 'analytics'];
+      const breadcrumbs = {
+        leads: 'lead-gen-campaigns',
+        suppliers: 'supplier-po-tracking',
+        stock: 'live-stock-verification',
+        analytics: 'delivery-open-to-close-sla'
+      };
+
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`wtab-${t}`);
+        const view = document.getElementById(`wview-${t}`);
+        if (t === tabName) {
+          btn.className = 'p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 text-left transition-all shadow-soft';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all';
+          view.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('app-breadcrumb').textContent = breadcrumbs[tabName];
+    }
+
+    // Module 1: B2B Lead Gen Data & Filter
+    const ptLeadsData = [
+      { company: "TransLusitana Cargas Lda", nif: "508412990", district: "Lisboa", sector: "Logistics", cae: "CAE 49410", email: "geral@translusitana.pt", phone: "+351 914 220 118", seq: "Email Opened → WABA Sent", state: "IN PROGRESS (18m)", stateColor: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+      { company: "Clínica Dentária Avenida", nif: "513902114", district: "Porto", sector: "Health", cae: "CAE 86220", email: "direcao@clinicaavenida.pt", phone: "+351 938 104 552", seq: "WABA Replied · Demo Thu", state: "CLOSED · WON (42m)", stateColor: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { company: "ModaAtlântico E-Commerce", nif: "515220891", district: "Braga", sector: "Retail", cae: "CAE 47910", email: "operacoes@modaatlantico.pt", phone: "+351 961 773 409", seq: "Email Sent → SMS Queued", state: "OPENED (04m)", stateColor: "bg-slate-100 text-slate-700 border-slate-200" },
+      { company: "FrioExpresso Distribuição", nif: "504991203", district: "Lisboa", sector: "Logistics", cae: "CAE 49410", email: "comercial@frioexpresso.pt", phone: "+351 919 882 301", seq: "SMS DLR 200 · Call Booked", state: "CLOSED · WON (1h 12m)", stateColor: "bg-emerald-50 text-emerald-700 border-emerald-200" }
+    ];
+
+    function filterLeads() {
+      const dist = document.getElementById('lead-district-filter').value;
+      const sec = document.getElementById('lead-sector-filter').value;
+      const tbody = document.getElementById('leads-table-body');
+
+      const filtered = ptLeadsData.filter((item) => {
+        const matchDist = dist === 'ALL' || item.district === dist;
+        const matchSec = sec === 'ALL' || item.sector === sec;
+        return matchDist && matchSec;
+      });
+
+      tbody.innerHTML = filtered.map((row) => `
+        <tr class="hover:bg-slate-50/90 transition-colors">
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900">${row.company}</div>
+            <div class="font-mono text-[11px] text-slate-400">NIF ${row.nif}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="font-semibold text-slate-800">${row.district}</div>
+            <div class="font-mono text-[11px] text-slate-500">${row.cae}</div>
+          </td>
+          <td class="py-3.5 px-4 font-mono text-[11px] text-slate-600">
+            <div>${row.email}</div>
+            <div class="text-emerald-700">${row.phone}</div>
+          </td>
+          <td class="py-3.5 px-4 font-medium text-slate-800">${row.seq}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border ${row.stateColor}">
+              ${row.state}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function launchOmnichannelCampaign() {
+      const btn = document.getElementById('btn-launch-seq');
+      btn.innerHTML = '<span>✓ Sequence Dispatched (Email + WABA + MEO/VDF SMS)</span>';
+      btn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm transition-all';
+      document.getElementById('stat-email-open').textContent = '71.2%';
+      document.getElementById('stat-leads-booked').textContent = '51';
+    }
+
+    // Module 2: Supplier Auto-Nudge Interaction
+    function nudgeDelayedSupplier() {
+      const row = document.getElementById('sup-row-delayed');
+      const chan = document.getElementById('sup-delayed-chan');
+      const eta = document.getElementById('sup-delayed-eta');
+      const timer = document.getElementById('sup-delayed-timer');
+      const badge = document.getElementById('sup-delayed-badge');
+      const btn = document.getElementById('btn-nudge-supplier');
+
+      row.className = 'bg-emerald-50/40 transition-colors';
+      chan.className = 'py-3.5 px-4 font-mono text-emerald-600 font-bold';
+      chan.textContent = 'WhatsApp WABA';
+      eta.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 font-mono font-bold text-emerald-800';
+      eta.textContent = 'TODAY 17:00';
+      timer.className = 'py-3.5 px-4 font-mono text-emerald-700 font-bold';
+      timer.textContent = '06h 21m';
+      badge.className = 'px-2.5 py-1 rounded-full font-mono text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+      badge.textContent = 'NUDGED VIA WHATSAPP';
+      btn.textContent = '✓ Nudged via WhatsApp';
+      btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs';
+    }
+
+    // Module 3: Stock Verification Human-in-the-Loop Approval
+    function approveStockUpdate() {
+      const card = document.getElementById('stock-card-review');
+      const pill = document.getElementById('stock-status-pill');
+      const btn = document.getElementById('btn-approve-stock');
+
+      card.className = 'bg-white p-5 rounded-2xl border-2 border-emerald-500 space-y-3.5 transition-all';
+      pill.className = 'px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      pill.textContent = 'APPROVED · CLOSED';
+      btn.textContent = '✓ Synced to ERP';
+      btn.className = 'px-3.5 py-2 rounded-xl bg-slate-900 text-emerald-400 text-xs font-bold';
+    }
+
+    // =========================================================
+    // 4. CLIPBOARD & TRIAL MODAL
+    // =========================================================
+    function copyApiSnippet() {
+      const code = document.getElementById('api-code-snippet').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      const btn = document.getElementById('btn-copy-api');
+      const doneLabels = { pt: 'Copiado', en: 'Copied', fr: 'Copié' };
+      const resetLabels = { pt: 'Copiar', en: 'Copy', fr: 'Copier' };
+      btn.textContent = doneLabels[currentLang] || 'Copiado';
+      setTimeout(() => { btn.textContent = resetLabels[currentLang] || 'Copiar'; }, 1800);
+    }
+
+    function openTrialModal(planLabel) {
+      const modal = document.getElementById('trial-modal');
+      document.getElementById('modal-form-view').classList.remove('hidden');
+      document.getElementById('modal-success-view').classList.add('hidden');
+      if (planLabel) {
+        const subTemplates = {
+          pt: `Selecionado: ${planLabel} · Faturação certificada AT & rotas diretas PT.`,
+          en: `Selected: ${planLabel} · Includes AT-certified NIF billing & PT carrier routes.`,
+          fr: `Sélectionné : ${planLabel} · Facturation certifiée AT & routes opérateurs PT.`
+        };
+        document.getElementById('modal-plan-subtitle').textContent = subTemplates[currentLang] || subTemplates.pt;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTrialModal() {
+      const modal = document.getElementById('trial-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitTrialForm(e) {
+      e.preventDefault();
+      document.getElementById('modal-form-view').classList.add('hidden');
+      document.getElementById('modal-success-view').classList.remove('hidden');
+    }
+
+    // Initial render in Portuguese (PT)
+    setLanguage('pt');
+    filterLeads();
+  </script>
+</body>
+</html>
